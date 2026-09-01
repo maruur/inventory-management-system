@@ -4,11 +4,11 @@ import csv
 def show_product(products):
     for product in products:
         print(
-            "商品名：",
+            "Product Name:",
             product["name"],
-            "価格：",
+            "Price:",
             product["price"],
-            "在庫数：",
+            "Stock:",
             product["stock"],
         )
 
@@ -16,124 +16,156 @@ def show_product(products):
 def show_low_stock(products):
     for product in products:
         if product["stock"] <= 5:
-            print("商品名：", product["name"], "在庫数:", product["stock"])
+            print("Product Name:", product["name"], "Stock:", product["stock"])
 
 
 def update_stock(products):
     found = False
-    search = input("在庫を変更する商品名")
+    search = input("Enter the product name to update stock: ")
+
     for product in products:
         if product["name"] == search:
             found = True
+
             while True:
                 try:
-                    product["stock"] = int(input("新しい在庫数"))
+                    product["stock"] = int(input("Enter the new stock quantity: "))
                     print(
-                        "在庫を変更した商品名：",
+                        "Updated Product:",
                         product["name"],
-                        "新しい在庫数：",
+                        "New Stock:",
                         product["stock"],
                     )
                     break
                 except ValueError:
-                    print("数字のみを入力してください")
+                    print("Please enter numbers only.")
+
     if found == False:
-        print("その商品は登録されていません")
+        print("This product is not registered.")
 
 
 def add_product(products):
     while True:
         while True:
             try:
-                yes = int(input("商品を登録しますか(0=いいえ,1=はい)"))
+                yes = int(input("Would you like to add a product? (0=No, 1=Yes): "))
+
                 if yes == 0 or yes == 1:
                     break
                 else:
-                    print("0または1で回答してください")
+                    print("Please enter 0 or 1.")
+
             except ValueError:
-                print("数字のみを入力してください")
+                print("Please enter numbers only.")
+
         if yes == 0:
             break
+
         elif yes == 1:
-            print("登録を続けます")
-            name = input("商品名を入力してください")
+            print("Continue product registration.")
+
+            name = input("Enter product name: ")
 
             while True:
                 try:
-                    price = int(input("価格を入力してください"))
+                    price = int(input("Enter price: "))
                     break
                 except ValueError:
-                    print("数字のみを入力してください")
+                    print("Please enter numbers only.")
 
             while True:
                 try:
-                    stock = int(input("在庫数を入力してください"))
+                    stock = int(input("Enter stock quantity: "))
                     break
                 except ValueError:
-                    print("数字のみを入力してください")
-            product = {"name": name, "price": price, "stock": stock}
+                    print("Please enter numbers only.")
+
+            product = {
+                "name": name,
+                "price": price,
+                "stock": stock,
+            }
+
             products.append(product)
 
 
 def save_stock(products):
     with open("stock.csv", "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
+
         writer.writerow(["name", "price", "stock"])
+
         for product in products:
-            writer.writerow([product["name"], product["price"], product["stock"]])
+            writer.writerow(
+                [
+                    product["name"],
+                    product["price"],
+                    product["stock"],
+                ]
+            )
 
 
 def load_stock():
     products = []
-    with open("stock.csv", "r",encoding="utf-8") as file:
+
+    with open("stock.csv", "r", encoding="utf-8") as file:
         reader = csv.reader(file)
+
         next(reader)
+
         for product_past in reader:
             product = {
                 "name": product_past[0],
                 "price": int(product_past[1]),
                 "stock": int(product_past[2]),
             }
+
             products.append(product)
+
     return products
 
 
 try:
     products = load_stock()
+
 except FileNotFoundError:
     products = []
 
+
 while True:
-    print("===在庫管理システム===")
-    print("1:商品登録")
-    print("2:商品一覧")
-    print("3:在庫不足商品")
-    print("4:在庫変更")
-    print("5:終了して保存")
+    print("=== Inventory Management System ===")
+    print("1: Add Product")
+    print("2: Show Products")
+    print("3: Show Low-Stock Products")
+    print("4: Update Stock")
+    print("5: Save and Exit")
 
     try:
-        menu = int(input("番号を入力してください"))
+        menu = int(input("Enter a menu number: "))
+
         if menu == 1:
-            print("商品登録")
+            print("=== Add Product ===")
             add_product(products)
 
         elif menu == 2:
-            print("商品一覧")
+            print("=== Product List ===")
             show_product(products)
+
         elif menu == 3:
-            print("===在庫不足商品===")
+            print("=== Low-Stock Products ===")
             show_low_stock(products)
 
         elif menu == 4:
-            print("在庫変更")
+            print("=== Update Stock ===")
             update_stock(products)
 
         elif menu == 5:
-            print("終了")
+            print("Saving data and exiting...")
             save_stock(products)
             break
 
         else:
-            print("1~5の数字のみを入力してください")
+            print("Please enter a number from 1 to 5.")
+
     except ValueError:
-        print("数字のみを入力してください")
+        print("Please enter numbers only.")
